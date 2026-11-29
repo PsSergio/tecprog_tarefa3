@@ -33,3 +33,15 @@ fim_programa:
 	mov rax, 60
 	mov rdi, 0
 	syscall
+
+; abre_arquivo(char* nome_arquivo, int modo_abertura) ; Abre um arquivo com sys_open.
+abre_arquivo:
+    ; rdi já contém nome_arquivo (pathname)
+    ; rsi/esi já contém modo_abertura (flags)
+    mov rdx, 0o664          ; permissões em octal (rw-rw-r--)
+    mov rax, 2              ; sys_open no Linux x86-64
+    syscall
+
+fecha_arquivo:
+    mov rax, 3 ; sys_close
+    syscall

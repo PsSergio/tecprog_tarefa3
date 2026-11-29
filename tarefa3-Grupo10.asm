@@ -36,12 +36,27 @@ fim_programa:
 
 ; abre_arquivo(char* nome_arquivo, int modo_abertura) ; Abre um arquivo com sys_open.
 abre_arquivo:
-    ; rdi já contém nome_arquivo (pathname)
-    ; rsi/esi já contém modo_abertura (flags)
-    mov rdx, 0o664          ; permissões em octal (rw-rw-r--)
-    mov rax, 2              ; sys_open no Linux x86-64
-    syscall
+    push    rbp
+    mov     rbp, rsp
+
+    ; Configura os parâmetros para a syscall sys_open (rax = 2)
+    mov     rax, 2              ; syscall sys_open
+    mov     rdi, [rbp + 16]     ; rdi = char* nome_arquivo
+    mov     rsi, [rbp + 24]     ; rsi = int modo_abertura (0 ou 577)
+    mov     rdx, 438            ; rdx = permissões exigidas (438 decimal = 0666 octal)
+    syscall                     ; Retorno fica automaticamente em RAX
+
+    pop     rbp
+    ret
 
 fecha_arquivo:
-    mov rax, 3 ; sys_close
-    syscall
+    push    rbp
+    mov     rbp, rsp
+
+    ; Configura os parâmetros para a syscall sys_close (rax = 3)
+    mov     rax, 3              ; syscall sys_close
+    mov     rdi, [rbp + 16]     ; rdi = int descritor_arquivo
+    syscall                     ; Retorno fica automaticamente em RAX
+
+    pop     rbp
+    ret

@@ -22,11 +22,26 @@ _start:
     ; TODO: solicitar e ler nome do arquivo de entrada
     ; TODO: solicitar e ler nome do arquivo de saída
     ; TODO: abrir arquivos usando abre_arquivo
-    ; TODO: loop de leitura byte a byte
+    ; TODO: loop de leitura byte a byte - FEITO
     ; TODO: determinar se a sequência UTF-8 possui 1, 2, 3 ou 4 bytes
     ; TODO: combinar bits para reconstruir o code point
 
     ; TODO: chamar gera_string_hexadecimal ---- FEITO E TESTADO ---- e grava_string_arquivo --- NAO FEITO
+
+le_byte_arquivo:
+    push    rbp
+    mov     rbp, rsp
+
+    ; Configura os registradores para a chamada de sistema sys_read (rax = 0)
+    mov     rax, 0              ; syscall sys_read
+    mov     rdi, [rbp + 16]     ; RDI = descritor_arquivo (1º parâmetro)
+    mov     rsi, [rbp + 24]     ; RSI = ponteiro byte_arq (2º parâmetro)
+    mov     rdx, 1              ; RDX = 1 byte a ser lido
+    syscall                     ; O resultado (quantidade de bytes lidos) fica em RAX
+
+    mov     rsp, rbp
+    pop     rbp
+    ret
 
 grava_string_arquivo:
     push    rbp

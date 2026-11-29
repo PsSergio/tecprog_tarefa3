@@ -147,6 +147,3 @@ gera_string_hexadecimal:
     mov     rsp, rbp              ; Garante restauração do ponteiro da pilha
     pop     rbp
     ret
-
-    jmp fim_programa
-

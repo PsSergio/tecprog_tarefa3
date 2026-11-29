@@ -25,11 +25,66 @@ _start:
     ; TODO: loop de leitura byte a byte
     ; TODO: determinar se a sequência UTF-8 possui 1, 2, 3 ou 4 bytes
     ; TODO: combinar bits para reconstruir o code point
-    ; TODO: chamar gera_string_hexadecimal e grava_string_arquivo
-    ; TODO: fechar os arquivos e encerrar com sys_exit
+
+    ; TODO: chamar gera_string_hexadecimal ---- FEITO E TESTADO ---- e grava_string_arquivo --- NAO FEITO
+
+gera_string_hexadecimal:
+    ; Configura o stack
+    push    rbp
+    mov     rbp, rsp
+
+    ; Recupera o valor a converter
+    mov     rax, [rbp + 16]       ; RAX = valor inteiro (8 bytes)
+    mov     r8, 16                ; R8 = base 16 (divisor)
+    mov     rcx, 0                ; RCX = contador de dígitos empilhados
+
+.loop_divisao:
+    xor     rdx, rdx              ; Zera RDX antes do DIV
+    div     r8                    ; RAX = quociente, RDX = resto (0 a 15)
+
+    ; Converte o resto (0..15) para caractere ASCII maiúsculo ('0'..'9', 'A'..'F')
+    cmp     dl, 10
+    jl      .eh_digito
+    add     dl, 7                 ; Ajuste: 10 + 7 + '0' = 65 ('A')
+
+.eh_digito:
+    add     dl, '0'               ; Converte para código ASCII
+
+    ; Empilha o caractere. Como o resto sai das unidades para os mais significativos,
+    ; a pilha inverte a ordem naturalmente na recuperação
+    push    rdx
+    inc     rcx                   ; Incrementa o contador de dígitos
+
+    cmp     rax, 0                ; Continua dividindo enquanto houver quociente
+    jne     .loop_divisao
+
+    ; Escreve o prefixo "0x" no buffer de destino
+    mov     rdi, [rbp + 24]       ; RDI = endereço base do buffer
+    mov     byte [rdi], '0'
+    mov     byte [rdi + 1], 'x'
+    add     rdi, 2                ; Avança o ponteiro após o prefixo
+
+    ; Desempilha os dígitos gravando-os em ordem correta no buffer
+
+.loop_escrita:
+    pop     rdx                   ; Recupera o dígito em ordem (mais significativo primeiro)
+    mov     byte [rdi], dl
+    inc     rdi
+    loop    .loop_escrita         ; Decrementa RCX e repete enquanto RCX != 0
+
+    ; Acrescenta (LF = 0x0A / 10) e o terminador NUL (0)
+    mov     byte [rdi], 10        ; LF ('\n')
+    mov     byte [rdi + 1], 0     ; NUL ('\0')
+
+    mov     rsp, rbp              ; Garante restauração do ponteiro da pilha
+    pop     rbp
+    ret
+
+    ; TODO: fechar os arquivos e encerrar com sys_exit ---- FEITO
+
     jmp fim_programa
 
 fim_programa:
-	mov rax, 60
-	mov rdi, 0
+    mov rax, 60
+    mov rdi, 0
 	syscall

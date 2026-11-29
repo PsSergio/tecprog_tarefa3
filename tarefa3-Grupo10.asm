@@ -25,8 +25,13 @@ _start:
     ; TODO: loop de leitura byte a byte - FEITO
     ; TODO: determinar se a sequência UTF-8 possui 1, 2, 3 ou 4 bytes
     ; TODO: combinar bits para reconstruir o code point
+    ; TODO: chamar gera_string_hexadecimal e grava_string_arquivo ---- FEITO E TESTADO
+    ; TODO: fechar os arquivos e encerrar com sys_exit ---- FEITO
 
-    ; TODO: chamar gera_string_hexadecimal ---- FEITO E TESTADO ---- e grava_string_arquivo --- NAO FEITO
+fim_programa:
+    mov rax, 60
+    mov rdi, 0
+	syscall
 
 le_byte_arquivo:
     push    rbp
@@ -143,11 +148,5 @@ gera_string_hexadecimal:
     pop     rbp
     ret
 
-    ; TODO: fechar os arquivos e encerrar com sys_exit ---- FEITO
-
     jmp fim_programa
 
-fim_programa:
-    mov rax, 60
-    mov rdi, 0
-	syscall

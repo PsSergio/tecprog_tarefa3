@@ -26,7 +26,7 @@ _start:
     ; TODO: determinar se a sequência UTF-8 possui 1, 2, 3 ou 4 bytes
     ; TODO: combinar bits para reconstruir o code point
 
-    ; TODO: chamar gera_string_hexadecimal ---- FEITO E TESTADO ---- e grava_string_arquivo --- NAO FEITO
+    ; TODO: chamar gera_string_hexadecimal e grava_string_arquivo ----- FEITO E TESTADO
 
 grava_string_arquivo:
     push    rbp
@@ -42,8 +42,8 @@ grava_string_arquivo:
     mov     r13, [rbp + 24]       ; r13 = ponteiro para buffer
 
     ; Calcula a quantidade de caracteres até encontrar o byte NUL (0x00)
-    ;    Como a string gerada por gera_string_hexadecimal possui LF seguido de NUL,
-    ;    o tamanho até o NUL inclui exatamente o LF e descarta o NUL.
+    ; Como a string gerada por gera_string_hexadecimal possui LF seguido de NUL,
+    ; o tamanho até o NUL inclui exatamente o LF e descarta o NUL.
     mov     rdx, 0                ; RDX acumula o tamanho em bytes
 
 .loop_tamanho:

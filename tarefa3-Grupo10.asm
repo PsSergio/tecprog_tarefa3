@@ -22,16 +22,15 @@ _start:
     ; TODO: solicitar e ler nome do arquivo de entrada
     ; TODO: solicitar e ler nome do arquivo de saída
     ; TODO: abrir arquivos usando abre_arquivo
-    ; TODO: loop de leitura byte a byte
+    ; TODO: loop de leitura byte a byte - FEITO
     ; TODO: determinar se a sequência UTF-8 possui 1, 2, 3 ou 4 bytes
     ; TODO: combinar bits para reconstruir o code point
-    ; TODO: chamar gera_string_hexadecimal e grava_string_arquivo
-    ; TODO: fechar os arquivos e encerrar com sys_exit
-    jmp fim_programa
+    ; TODO: chamar gera_string_hexadecimal e grava_string_arquivo ---- FEITO E TESTADO
+    ; TODO: fechar os arquivos e encerrar com sys_exit ---- FEITO
 
 fim_programa:
-	mov rax, 60
-	mov rdi, 0
+    mov rax, 60
+    mov rdi, 0
 	syscall
 
 ; abre_arquivo(char* nome_arquivo, int modo_abertura) ; Abre um arquivo com sys_open.

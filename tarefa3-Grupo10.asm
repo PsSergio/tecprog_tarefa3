@@ -32,6 +32,95 @@ fim_programa:
     mov rax, 60
     mov rdi, 0
 	syscall
+  
+; abre_arquivo(char* nome_arquivo, int modo_abertura) ; Abre um arquivo com sys_open.
+abre_arquivo:
+    push    rbp
+    mov     rbp, rsp
+
+    ; Configura os parâmetros para a syscall sys_open (rax = 2)
+    mov     rax, 2              ; syscall sys_open
+    mov     rdi, [rbp + 16]     ; rdi = char* nome_arquivo
+    mov     rsi, [rbp + 24]     ; rsi = int modo_abertura (0 ou 577)
+    mov     rdx, 438            ; rdx = permissões exigidas (438 decimal = 0666 octal)
+    syscall                     ; Retorno fica automaticamente em RAX
+
+    pop     rbp
+    ret
+
+fecha_arquivo:
+    push    rbp
+    mov     rbp, rsp
+
+    ; Configura os parâmetros para a syscall sys_close (rax = 3)
+    mov     rax, 3              ; syscall sys_close
+    mov     rdi, [rbp + 16]     ; rdi = int descritor_arquivo
+    syscall                     ; Retorno fica automaticamente em RAX
+
+    pop     rbp
+    ret
+
+le_string:
+    push    rbp
+    mov     rbp, rsp
+
+    push    rbx
+    push    r12
+    push    r13
+
+    mov     r12, [rbp + 16]     ; r12 = endereço do buffer
+    mov     r13, [rbp + 24]     ; r13 = tam_max
+    xor     rbx, rbx            ; rbx = contador de caracteres lidos (0)
+
+    ; Se tam_max <= 0, retorna 0
+    cmp     r13, 0
+    jle     .retorna_zero
+
+    ; Se tam_max == 1, grava apenas o terminador '\0'
+    cmp     r13, 1
+    je      .sem_espaco
+
+    dec     r13                 ; Reserva 1 byte para o terminador NUL
+
+.loop_leitura:
+    cmp     rbx, r13            
+    jge     .finaliza_string
+
+    mov     rax, 0              ; syscall: sys_read
+    mov     rdi, 0              
+    lea     rsi, [r12 + rbx]
+    mov     rdx, 1              ; lê 1 byte por vez
+    syscall
+
+    cmp     rax, 0              ; rax <= 0 indica EOF (0) ou erro (< 0)
+    jle     .finaliza_string
+
+    mov     al, byte [r12 + rbx]
+    cmp     al, 10              
+    je      .finaliza_string
+
+    inc     rbx                 ; incrementa quantidade de caracteres lidos
+    jmp     .loop_leitura
+
+.sem_espaco:
+    xor     rbx, rbx
+
+.finaliza_string:
+    mov     byte [r12 + rbx], 0 ; Grava terminador NUL ('\0')
+    mov     rax, rbx            ; Devolve a quantidade de caracteres lidos em RAX
+    jmp     .fim
+
+.retorna_zero:
+    xor     rax, rax            ; retorna 0 em RAX
+
+.fim:
+    pop     r13
+    pop     r12
+    pop     rbx
+
+    mov     rsp, rbp
+    pop     rbp
+    ret
 
 le_byte_arquivo:
     push    rbp
@@ -145,5 +234,4 @@ gera_string_hexadecimal:
     mov     byte [rdi + 1], 0     ; NUL ('\0')
 
     mov     rsp, rbp              ; Garante restauração do ponteiro da pilha
-    pop     rbp
-    ret
+    

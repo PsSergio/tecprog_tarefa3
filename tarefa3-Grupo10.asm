@@ -45,3 +45,58 @@ abre_arquivo:
 fecha_arquivo:
     mov rax, 3 ; sys_close
     syscall
+
+
+le_string:
+    push    rbx
+    push    r12
+    push    r13
+
+    mov     r12, rdi
+    movsxd  r13, esi            
+    xor     rbx, rbx            ; rbx = contador de caracteres lidos (0)
+
+    ; Verifica se há espaço para ao menos 1 caractere + '\0'
+    cmp     r13, 1
+    jle     .sem_espaco
+
+    dec     r13                 ; reserva 1 byte final para o terminador NUL ('\0')
+
+.loop_leitura:
+    cmp     rbx, r13            
+    jge     .finaliza_string
+
+    mov     rax, 0              ; syscall: sys_read
+    mov     rdi, 0              
+    lea     rsi, [r12 + rbx]
+    mov     rdx, 1              ; lê 1 byte por vez
+    syscall
+
+    cmp     rax, 0              ; rax <= 0 indica EOF (0) ou erro (< 0)
+    jle     .finaliza_string
+
+    mov     al, byte [r12 + rbx]
+    cmp     al, 10              
+    je      .finaliza_string
+
+    inc     rbx                 ; incrementa quantidade de caracteres lidos
+    jmp     .loop_leitura
+
+.finaliza_string:
+    mov     byte [r12 + rbx], 0 ; adiciona terminador NUL ('\0')
+    mov     rax, rbx            ; devolve em RAX a quantidade de caracteres lidos
+    jmp     .fim
+
+.sem_espaco:
+    cmp     r13, 0              ; se tam_max == 1, grava '\0' na posição 0
+    jne     .retorna_zero
+    mov     byte [r12], 0
+
+.retorna_zero:
+    xor     rax, rax            ; retorna 0 em RAX
+
+.fim:
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret

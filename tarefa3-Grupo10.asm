@@ -60,6 +60,47 @@ fecha_arquivo:
     pop     rbp
     ret
 
+escreve_string:
+    push    rbp
+    mov     rbp, rsp
+
+    ; Preserva registradores callee-saved utilizados
+    push    rbx
+    push    r12
+
+    ; 1. Recupera o endereço da string passado pela pilha
+    mov     r12, [rbp + 16]     ; r12 = ponteiro buffer
+
+    ; 2. Conta a quantidade de caracteres até encontrar o byte NUL (0x00)
+    xor     rdx, rdx            ; rdx acumula a quantidade de bytes a escrever
+
+.loop_tamanho:
+    mov     al, [r12 + rdx]
+    cmp     al, 0               ; Encontrou o final da string ('\0')?
+    je      .imprimir
+    inc     rdx
+    jmp     .loop_tamanho
+
+.imprimir:
+    ; Se a string estiver vazia (tamanho 0), não faz syscall
+    cmp     rdx, 0
+    je      .fim
+
+    ; 3. Executa a syscall sys_write (rax = 1)
+    mov     rax, 1              ; syscall write
+    mov     rdi, 1              ; stdout (saída padrão)
+    mov     rsi, r12            ; endereço do buffer
+    ; rdx já contém o total de bytes calculados
+    syscall
+
+.fim:
+    pop     r12
+    pop     rbx
+
+    mov     rsp, rbp
+    pop     rbp
+    ret
+
 le_string:
     push    rbp
     mov     rbp, rsp
